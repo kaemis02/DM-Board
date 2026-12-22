@@ -1,0 +1,44 @@
+/**
+ * Global animations for DM Hero
+ * Available to all components without imports
+ *
+ * Wrapped in @layer overrides so it wins over Vuetify's `vuetify` layer.
+ */
+@layer overrides {
+  /**
+   * Highlight Blink Animation
+   * Use: Add class "highlight-blink" to any element
+   * Duration: 2s (2 blinks: 1s each)
+   * Effect: Simple background color blink - clean and minimal
+   */
+  .highlight-blink {
+    animation: highlight-blink-animation 1s ease-in-out;
+    animation-iteration-count: 2;
+  }
+
+  @keyframes highlight-blink-animation {
+    0% {
+      background-color: transparent;
+    }
+    25% {
+      background-color: rgba(var(--v-theme-primary), 0.25);
+    }
+    50% {
+      background-color: rgba(var(--v-theme-primary), 0.25);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  /* Drag-to-reorder ghost/chosen states (SortableJS adds these on body, must be non-scoped) */
+  .entity-drag-ghost {
+    opacity: 0.35;
+    border-radius: 8px;
+    background: rgba(var(--v-theme-primary), 0.08);
+  }
+  .entity-drag-chosen {
+    cursor: grabbing !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+}

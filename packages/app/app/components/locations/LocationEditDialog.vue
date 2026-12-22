@@ -1,0 +1,1008 @@
+<template>
+  <v-dialog
+    v-model="internalShow"
+    max-width="900"
+    persistent
+    scrollable
+  >
+    <v-card v-if="internalShow" class="d-flex flex-column" style="max-height: 90vh">
+      <v-card-title class="d-flex align-center flex-shrink-0">
+        <span>{{ location ? $t('locations.edit') : $t('locations.create') }}</span>
+        <v-spacer />
+        <SharedPinButton v-if="location?.id" :entity-id="location.id" variant="icon" />
+      </v-card-title>
+
+      <!-- Loading State -->
+      <v-card-text v-if="loading" class="text-center py-8">
+        <v-progress-circular indeterminate size="64" color="primary" />
+        <p class="mt-4">{{ $t('common.loading') }}</p>
+      </v-card-text>
+
+      <template v-else>
+        <!-- Tabs (only for editing) -->
+        <v-tabs v-if="location" v-model="activeTab" class="mb-4" show-arrows>
+          <v-tab value="details">
+            <v-icon start>mdi-map-marker-outline</v-icon>
+            {{ $t('locations.details') }}
+          </v-tab>
+          <v-tab value="documents">
+            <v-icon start>mdi-file-document</v-icon>
+            {{ $t('documents.title') }}
+            <v-chip size="x-small" class="ml-2">{{ counts.images + counts.documents }}</v-chip>
+          </v-tab>
+          <v-tab value="world">
+            <v-icon start>mdi-earth</v-icon>
+            {{ $t('common.world') }}
+            <v-chip v-if="counts.npcs + counts.items + counts.lore + counts.players + counts.factions > 0" size="x-small" class="ml-2">{{ counts.npcs + counts.items + counts.lore + counts.players + counts.factions }}</v-chip>
+          </v-tab>
+        </v-tabs>
+
+        <v-card-text class="flex-grow-1 overflow-y-auto">
+          <v-tabs-window v-if="location" v-model="activeTab">
+            <!-- Details Tab -->
+            <v-tabs-window-item value="details">
+              <input
+                ref="fileInputRef"
+                type="file"
+                accept="image/*"
+                style="display: none"
+                @change="handleImageUpload"
+              />
+              <EntityImageUpload
+                class="mb-4 mt-2"
+                :image-url="location?.image_url"
+                :entity-name="form.name"
+                entity-type="Location"
+                :uploading="uploadingImage"
+                :deleting="deletingImage"
+                :avatar-size="160"
+                default-icon="mdi-map-marker"
+                @upload="triggerImageUpload"
+                @delete="deleteImage"
+              />
+
+              <v-text-field
+                v-model="form.name"
+                :label="$t('locations.name')"
+                :rules="[(v: string) => !!v || $t('locations.nameRequired')]"
+                variant="outlined"
+                class="mb-4"
+              />
+
+              <v-textarea
+                v-model="form.description"
+                :label="$t('locations.description')"
+                variant="outlined"
+                rows="4"
+                class="mb-4"
+              />
+
+              <v-select
+                v-model="form.parentLocationId"
+                :label="$t('locations.parentLocation')"
+                :items="availableParentLocations"
+                item-title="name"
+                item-value="id"
+                variant="outlined"
+                clearable
+                :hint="$t('locations.parentLocationHint')"
+                persistent-hint
+                class="mb-4"
+              />
+
+              <v-row>
+                <v-col cols="12" md="6">
+                  <v-combobox
+                    v-model="form.metadata.type"
+                    :label="$t('locations.type')"
+                    :items="locationTypes"
+                    item-title="title"
+                    item-value="value"
+                    variant="outlined"
+                    clearable
+                  />
+                </v-col>
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    v-model="form.metadata.region"
+                    :label="$t('locations.region')"
+                    variant="outlined"
+                  />
+                </v-col>
+              </v-row>
+
+              <v-textarea
+                v-model="form.metadata.notes"
+                :label="$t('locations.notes')"
+                variant="outlined"
+                rows="3"
+                class="mb-4"
+              />
+
+              <v-combobox
+                v-model="form.metadata.tags"
+                :label="$t('common.tags')"
+                variant="outlined"
+                multiple
+                chips
+                closable-chips
+                density="compact"
+              />
+            </v-tabs-window-item>
+
+            <!-- Documents Tab (images + documents merged) -->
+            <v-tabs-window-item value="documents">
+              <EntityDocuments
+                v-if="location"
+                :entity-id="location.id"
+                entity-type="Location"
+                @changed="loadCounts(location!.id)"
+              />
+            </v-tabs-window-item>
+
+            <!-- Common World Tab -->
+            <v-tabs-window-item value="world">
+              <div class="d-flex flex-column" style="gap: 24px; padding-top: 8px">
+                <div>
+                  <div class="common-world-section-title">
+                    <v-icon size="18" class="mr-1">mdi-account-group</v-icon>
+                    {{ $t('npcs.title') }}
+                    <v-chip size="x-small" class="ml-2">{{ counts.npcs }}</v-chip>
+                  </div>
+                  <EntityNpcsTab
+                    :linked-npcs="linkedNpcs"
+                    :available-npcs="availableNpcs"
+                    :show-avatar="true"
+                    @add="addNpcRelation"
+                    @remove="removeNpcRelation"
+                  />
+                </div>
+                <div>
+                  <div class="common-world-section-title">
+                    <v-icon size="18" class="mr-1">mdi-treasure-chest</v-icon>
+                    {{ $t('items.title') }}
+                    <v-chip size="x-small" class="ml-2">{{ counts.items }}</v-chip>
+                  </div>
+                  <EntityItemsTab
+                    :linked-items="linkedItems"
+                    :available-items="availableItems"
+                    :show-avatar="true"
+                    :show-relation-type="true"
+                    :relation-type-suggestions="itemRelationTypeSuggestions"
+                    @add="addItemRelation"
+                    @remove="removeItemRelation"
+                  />
+                </div>
+                <div>
+                  <div class="common-world-section-title">
+                    <v-icon size="18" class="mr-1">mdi-shield-account</v-icon>
+                    {{ $t('factions.title') }}
+                    <v-chip size="x-small" class="ml-2">{{ counts.factions }}</v-chip>
+                  </div>
+                  <EntityFactionsTab
+                    v-if="location"
+                    :entity-id="location.id"
+                    :relation-types="FACTION_LOCATION_TYPES"
+                    i18n-prefix="factions.locationTypes"
+                    @changed="loadCounts(location!.id)"
+                  />
+                </div>
+                <div>
+                  <div class="common-world-section-title">
+                    <v-icon size="18" class="mr-1">mdi-book-open-variant</v-icon>
+                    {{ $t('lore.title') }}
+                    <v-chip size="x-small" class="ml-2">{{ counts.lore }}</v-chip>
+                  </div>
+                  <EntityLoreTab
+                    :linked-lore="linkedLore"
+                    :available-lore="availableLore"
+                    @add="addLoreRelation"
+                    @remove="removeLoreRelation"
+                  />
+                </div>
+                <div>
+                  <div class="common-world-section-title">
+                    <v-icon size="18" class="mr-1">mdi-account-star</v-icon>
+                    {{ $t('players.title') }}
+                    <v-chip size="x-small" class="ml-2">{{ counts.players }}</v-chip>
+                  </div>
+                  <EntityPlayersTab
+                    v-if="location"
+                    :entity-id="location.id"
+                    :relation-types="NPC_LOCATION_RELATION_TYPES"
+                    i18n-prefix="npcs.relationTypes"
+                    @changed="loadCounts(location!.id)"
+                  />
+                </div>
+              </div>
+            </v-tabs-window-item>
+          </v-tabs-window>
+
+          <!-- Create mode (no tabs) - show all details fields -->
+          <div v-if="!location">
+            <!-- Image picker for create mode -->
+            <div class="create-image-picker mb-4" @click="triggerCreateImageUpload" @dragover.prevent @drop.prevent="handleCreateImageDrop">
+              <input ref="createFileInputRef" type="file" accept="image/*" style="display:none" @change="handleCreateImageSelect" />
+              <div v-if="createImagePreview" class="create-image-preview">
+                <img :src="createImagePreview" class="create-image-thumb" alt="" />
+                <v-btn icon="mdi-close" size="x-small" variant="flat" color="error" class="create-image-remove" @click.stop="removeCreateImage" />
+              </div>
+              <div v-else class="create-image-placeholder">
+                <v-icon size="32" color="grey">mdi-camera-plus-outline</v-icon>
+                <span class="text-caption text-medium-emphasis mt-1">{{ $t('common.addImage') }}</span>
+              </div>
+            </div>
+            <v-text-field
+              v-model="form.name"
+              :label="$t('locations.name')"
+              :rules="[(v: string) => !!v || $t('locations.nameRequired')]"
+              variant="outlined"
+              class="mb-4"
+            />
+
+            <v-textarea
+              v-model="form.description"
+              :label="$t('locations.description')"
+              variant="outlined"
+              rows="4"
+              class="mb-4"
+            />
+
+            <v-select
+              v-model="form.parentLocationId"
+              :label="$t('locations.parentLocation')"
+              :items="availableParentLocations"
+              item-title="name"
+              item-value="id"
+              variant="outlined"
+              clearable
+              :hint="$t('locations.parentLocationHint')"
+              persistent-hint
+              class="mb-4"
+            />
+
+            <v-row>
+              <v-col cols="12" md="6">
+                <v-combobox
+                  v-model="form.metadata.type"
+                  :label="$t('locations.type')"
+                  :items="locationTypes"
+                  item-title="title"
+                  item-value="value"
+                  variant="outlined"
+                  clearable
+                />
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-text-field
+                  v-model="form.metadata.region"
+                  :label="$t('locations.region')"
+                  variant="outlined"
+                />
+              </v-col>
+            </v-row>
+
+            <v-textarea
+              v-model="form.metadata.notes"
+              :label="$t('locations.notes')"
+              variant="outlined"
+              rows="3"
+            />
+          </div>
+        </v-card-text>
+
+        <v-card-actions class="flex-shrink-0">
+          <v-spacer />
+          <v-btn variant="text" :disabled="saving" @click="close">
+            {{ $t('common.cancel') }}
+          </v-btn>
+          <!-- Save button with wrapper for tooltip on disabled state -->
+          <div class="d-inline-block">
+            <v-btn
+              color="primary"
+              :disabled="!form.name || hasDirtyTabs"
+              :loading="saving"
+              @click="save"
+            >
+              {{ location ? $t('common.save') : $t('common.create') }}
+            </v-btn>
+            <v-tooltip v-if="hasDirtyTabs" activator="parent" location="top">
+              {{ $t('common.unsavedTabChanges', { tabs: dirtyTabLabels.join(', ') }) }}
+            </v-tooltip>
+          </div>
+        </v-card-actions>
+      </template>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script setup lang="ts">
+import EntityDocuments from '~/components/shared/EntityDocuments.vue'
+import EntityImageUpload from '~/components/shared/EntityImageUpload.vue'
+import EntityPlayersTab from '~/components/shared/EntityPlayersTab.vue'
+import EntityNpcsTab from '~/components/shared/EntityNpcsTab.vue'
+import EntityItemsTab from '~/components/shared/EntityItemsTab.vue'
+import EntityLoreTab from '~/components/shared/EntityLoreTab.vue'
+import EntityFactionsTab from '~/components/shared/EntityFactionsTab.vue'
+import { LOCATION_TYPES, LOCATION_ITEM_RELATION_TYPES } from '~~/types/location'
+import { NPC_LOCATION_RELATION_TYPES } from '~~/types/npc'
+import { FACTION_LOCATION_TYPES } from '~~/types/faction'
+import { useDialogDirtyStateProvider } from '~/composables/useDialogDirtyState'
+
+interface Location {
+  id: number
+  name: string
+  description: string | null
+  image_url?: string | null
+  parent_entity_id?: number | null
+  metadata: {
+    type?: string
+    region?: string
+    notes?: string
+  } | null
+  created_at: string
+  updated_at: string
+}
+
+interface LinkedNpc {
+  id: number // This is the relation_id from API
+  entity_id: number // The actual NPC entity ID
+  name: string
+  description: string | null
+  image_url: string | null
+}
+
+interface LinkedItem {
+  id: number // relation_id
+  entity_id: number
+  name: string
+  description: string | null
+  image_url: string | null
+  relation_type?: string
+  direction?: 'outgoing' | 'incoming'
+}
+
+interface LinkedLore {
+  id: number // relation_id
+  entity_id: number
+  name: string
+  description: string | null
+  image_url: string | null
+}
+
+// Props & Emits
+const props = defineProps<{
+  show: boolean
+  locationId?: number | null
+}>()
+
+const emit = defineEmits<{
+  'update:show': [value: boolean]
+  'saved': [location: Location]
+  'created': [location: Location]
+}>()
+
+const { t } = useI18n()
+const entitiesStore = useEntitiesStore()
+const campaignStore = useCampaignStore()
+
+// Dirty state management for tabs
+const { hasDirtyTabs, dirtyTabLabels } = useDialogDirtyStateProvider()
+
+// Internal state
+const internalShow = computed({
+  get: () => props.show,
+  set: value => emit('update:show', value),
+})
+
+const loading = ref(false)
+const saving = ref(false)
+
+// Create-mode image
+const createFileInputRef = ref<HTMLInputElement | null>(null)
+const createImageFile = ref<File | null>(null)
+const createImagePreview = computed(() => createImageFile.value ? URL.createObjectURL(createImageFile.value) : null)
+function triggerCreateImageUpload() {
+  createFileInputRef.value?.click()
+}
+function removeCreateImage() {
+  createImageFile.value = null
+}
+function handleCreateImageSelect(e: Event) {
+  const f = (e.target as HTMLInputElement).files?.[0]
+  if (f) createImageFile.value = f
+}
+function handleCreateImageDrop(e: DragEvent) {
+  const f = e.dataTransfer?.files?.[0]
+  if (f && f.type.startsWith('image/')) createImageFile.value = f
+}
+const activeTab = ref('details')
+const location = ref<Location | null>(null)
+
+// Image management (edit mode)
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const uploadingImage = ref(false)
+const deletingImage = ref(false)
+
+function triggerImageUpload() {
+  fileInputRef.value?.click()
+}
+
+async function handleImageUpload(event: Event) {
+  const target = event.target as HTMLInputElement
+  const files = target.files
+  if (!files || files.length === 0 || !location.value) return
+
+  uploadingImage.value = true
+  try {
+    const formData = new FormData()
+    const file = files[0]
+    if (file) formData.append('image', file)
+
+    const response = await fetch(`/api/entities/${location.value.id}/upload-image`, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!response.ok) throw new Error('Upload failed')
+    const result = await response.json()
+    if (result.imageUrl && location.value) {
+      location.value = { ...location.value, image_url: result.imageUrl }
+    }
+  }
+  catch (error) {
+    console.error('Failed to upload image:', error)
+  }
+  finally {
+    uploadingImage.value = false
+    if (target) target.value = ''
+  }
+}
+
+async function deleteImage() {
+  if (!location.value?.image_url) return
+  deletingImage.value = true
+  try {
+    await $fetch(`/api/entities/${location.value.id}/delete-image`, { method: 'DELETE' })
+    location.value = { ...location.value, image_url: null }
+  }
+  catch (error) {
+    console.error('Failed to delete image:', error)
+  }
+  finally {
+    deletingImage.value = false
+  }
+}
+
+// Form state
+const form = ref({
+  name: '',
+  description: '',
+  parentLocationId: null as number | null,
+  metadata: {
+    type: '',
+    region: '',
+    notes: '',
+    tags: [] as string[],
+  },
+})
+
+// Counts for tab badges
+const counts = ref({
+  images: 0,
+  documents: 0,
+  npcs: 0,
+  items: 0,
+  lore: 0,
+  players: 0,
+  factions: 0,
+})
+
+// Linked entities
+const linkedNpcs = ref<LinkedNpc[]>([])
+const linkedItems = ref<LinkedItem[]>([])
+const linkedLore = ref<LinkedLore[]>([])
+
+// Available entities for dropdowns (from store, sorted alphabetically)
+// Use entity_id to filter out already linked entities
+const availableNpcs = computed(() => {
+  const linkedEntityIds = new Set(linkedNpcs.value.map(n => n.entity_id))
+  return (entitiesStore.npcs || [])
+    .filter(npc => !linkedEntityIds.has(npc.id))
+    .map(npc => ({ id: npc.id, name: npc.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
+
+const availableItems = computed(() => {
+  const linkedEntityIds = new Set(linkedItems.value.map(i => i.entity_id))
+  return (entitiesStore.items || [])
+    .filter(item => !linkedEntityIds.has(item.id))
+    .map(item => ({ id: item.id, name: item.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
+
+const availableLore = computed(() => {
+  const linkedEntityIds = new Set(linkedLore.value.map(l => l.entity_id))
+  return (entitiesStore.lore || [])
+    .filter(lore => !linkedEntityIds.has(lore.id))
+    .map(lore => ({ id: lore.id, name: lore.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
+
+const availableParentLocations = computed(() => {
+  if (!entitiesStore.locations) return []
+  // Exclude current location to prevent circular reference
+  const filtered = location.value
+    ? entitiesStore.locations.filter(loc => loc.id !== location.value?.id)
+    : entitiesStore.locations
+  return [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+})
+
+// Item relation type suggestions from TypeScript types
+const itemRelationTypeSuggestions = computed(() =>
+  LOCATION_ITEM_RELATION_TYPES.map(type => ({
+    value: type,
+    title: t(`locations.itemRelationTypes.${type}`),
+  })).sort((a, b) => a.title.localeCompare(b.title)),
+)
+
+const locationTypes = computed(() =>
+  LOCATION_TYPES.map(type => ({
+    value: type,
+    title: t(`locations.types.${type}`, type),
+  })).sort((a, b) => a.title.localeCompare(b.title)),
+)
+
+// Watch for dialog open - watch both show AND locationId together
+watch(
+  () => [props.show, props.locationId] as const,
+  async ([show, locationId]) => {
+    if (show) {
+      await loadData(locationId)
+    }
+  },
+  { immediate: true },
+)
+
+// ============================================================================
+// Data Loading
+// ============================================================================
+async function loadData(locationId: number | null | undefined) {
+  loading.value = true
+  activeTab.value = 'details'
+
+  try {
+    // Load store data for dropdowns
+    await loadStoreData()
+
+    if (locationId) {
+      // Edit mode: load location and relations
+      await loadLocation(locationId)
+      await loadRelations(locationId)
+      await loadCounts(locationId)
+    }
+    else {
+      // Create mode: reset form
+      resetForm()
+    }
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+async function loadStoreData() {
+  const campaignId = campaignStore.activeCampaignId
+  if (!campaignId) return
+
+  await Promise.all([
+    entitiesStore.fetchLocations(campaignId),
+    entitiesStore.fetchNPCs(campaignId),
+    entitiesStore.fetchItems(campaignId),
+    entitiesStore.fetchLore(campaignId),
+    entitiesStore.fetchPlayers(campaignId),
+  ])
+}
+
+async function loadLocation(locationId: number) {
+  try {
+    const data = await $fetch<Location>(`/api/locations/${locationId}`)
+    location.value = data
+
+    // Find the matching location type object for the combobox
+    // This ensures the translated title is displayed, not the raw key
+    const typeKey = data.metadata?.type || ''
+    const typeObject = typeKey ? locationTypes.value.find(lt => lt.value === typeKey) : undefined
+
+    form.value = {
+      name: data.name,
+      description: data.description || '',
+      parentLocationId: data.parent_entity_id || null,
+      metadata: {
+        type: (typeObject || typeKey) as string,
+        region: data.metadata?.region || '',
+        notes: data.metadata?.notes || '',
+        tags: Array.isArray(data.metadata?.tags) ? data.metadata.tags as string[] : [],
+      },
+    }
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to load location:', e)
+  }
+}
+
+async function loadCounts(locationId: number) {
+  try {
+    const data = await $fetch<{
+      npcs: number
+      items: number
+      lore: number
+      players: number
+      factions: number
+      documents: number
+      images: number
+    }>(`/api/locations/${locationId}/counts`)
+    counts.value = data
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to load counts:', e)
+  }
+}
+
+// Handle images-updated event from EntityImageGallery (e.g., when primary image is changed)
+async function onImagesUpdated() {
+  if (!location.value) return
+  await loadLocation(location.value.id)
+  await loadCounts(location.value.id)
+}
+
+interface ApiRelatedEntity {
+  id: number // relation_id
+  from_entity_id: number
+  to_entity_id: number
+  name: string
+  description: string | null
+  image_url: string | null
+  relation_type?: string
+  direction: 'outgoing' | 'incoming'
+}
+
+async function loadRelations(locationId: number) {
+  try {
+    const [npcsRaw, itemsRaw, loreRaw] = await Promise.all([
+      $fetch<ApiRelatedEntity[]>(`/api/entities/${locationId}/related/npcs`),
+      $fetch<ApiRelatedEntity[]>(`/api/entities/${locationId}/related/items`),
+      $fetch<ApiRelatedEntity[]>(`/api/entities/${locationId}/related/lore`),
+    ])
+
+    // Map NPCs: determine actual entity_id based on direction
+    linkedNpcs.value = npcsRaw.map(npc => ({
+      id: npc.id, // relation_id
+      entity_id: npc.direction === 'outgoing' ? npc.to_entity_id : npc.from_entity_id,
+      name: npc.name,
+      description: npc.description,
+      image_url: npc.image_url,
+    }))
+
+    // Map Items: determine actual entity_id based on direction
+    linkedItems.value = itemsRaw.map(item => ({
+      id: item.id, // relation_id
+      entity_id: item.direction === 'outgoing' ? item.to_entity_id : item.from_entity_id,
+      name: item.name,
+      description: item.description,
+      image_url: item.image_url,
+      relation_type: item.relation_type,
+    }))
+
+    // Map Lore: determine actual entity_id based on direction
+    linkedLore.value = loreRaw.map(l => ({
+      id: l.id, // relation_id
+      entity_id: l.direction === 'outgoing' ? l.to_entity_id : l.from_entity_id,
+      name: l.name,
+      description: l.description,
+      image_url: l.image_url,
+    }))
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to load relations:', e)
+  }
+}
+
+function resetForm() {
+  location.value = null
+  form.value = {
+    name: '',
+    description: '',
+    parentLocationId: null,
+    metadata: {
+      type: '',
+      region: '',
+      notes: '',
+      tags: [] as string[],
+    },
+  }
+  linkedNpcs.value = []
+  linkedItems.value = []
+  linkedLore.value = []
+  counts.value = {
+    images: 0,
+    documents: 0,
+    npcs: 0,
+    items: 0,
+    lore: 0,
+    players: 0,
+    factions: 0,
+  }
+}
+
+// ============================================================================
+// Helper: Extract value from combobox selection (can be string or {value, title} object)
+// ============================================================================
+function getComboboxValue(val: string | { value: string, title: string } | undefined): string {
+  if (!val) return ''
+  if (typeof val === 'string') return val
+  if (typeof val === 'object' && 'value' in val) return val.value
+  return ''
+}
+
+// ============================================================================
+// Save & Close
+// ============================================================================
+async function save() {
+  if (!form.value.name) return
+
+  saving.value = true
+
+  try {
+    const campaignId = campaignStore.activeCampaignId
+    if (!campaignId) throw new Error('No active campaign')
+
+    // Extract actual values from combobox selections
+    const metadata = {
+      ...form.value.metadata,
+      type: getComboboxValue(form.value.metadata.type as string | { value: string, title: string } | undefined),
+    }
+
+    if (location.value) {
+      // Update existing location
+      const updated = await $fetch<Location>(`/api/locations/${location.value.id}`, {
+        method: 'PATCH',
+        body: {
+          name: form.value.name,
+          description: form.value.description || null,
+          metadata,
+          parentLocationId: form.value.parentLocationId,
+        },
+      })
+
+      // Update store
+      const index = entitiesStore.locations?.findIndex(l => l.id === location.value!.id)
+      if (index !== undefined && index !== -1 && entitiesStore.locations) {
+        entitiesStore.locations[index] = { ...entitiesStore.locations[index], ...updated }
+      }
+
+      emit('saved', updated)
+    }
+    else {
+      // Create new location
+      const created = await $fetch<Location>('/api/locations', {
+        method: 'POST',
+        body: {
+          name: form.value.name,
+          description: form.value.description || null,
+          metadata,
+          campaignId,
+          parentLocationId: form.value.parentLocationId,
+        },
+      })
+
+      // Upload create-mode image if one was selected
+      if (createImageFile.value) {
+        const fd = new FormData()
+        fd.append('image', createImageFile.value)
+        try {
+          const imgResult = await $fetch<{ imageUrl: string }>(`/api/entities/${created.id}/upload-image`, {
+            method: 'POST',
+            body: fd,
+          })
+          if (imgResult?.imageUrl) {
+            (created as unknown as { image_url: string }).image_url = imgResult.imageUrl
+          }
+        }
+        catch (imgErr) {
+          console.warn('[LocationEditDialog] Image upload failed:', imgErr)
+        }
+        createImageFile.value = null
+      }
+
+      // Force refetch so the new location appears reactively in all views (image is already committed)
+      await entitiesStore.fetchLocations(campaignId, true)
+
+      // Patch the store entry directly in case the refetch hasn't propagated yet
+      if (entitiesStore.locations) {
+        const idx = entitiesStore.locations.findIndex(l => l.id === created.id)
+        if (idx !== -1) {
+          const imgUrl = (created as unknown as { image_url?: string }).image_url
+          if (imgUrl) entitiesStore.locations[idx] = { ...entitiesStore.locations[idx], image_url: imgUrl }
+        }
+      }
+
+      emit('created', created)
+    }
+
+    close()
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to save:', e)
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+function close() {
+  internalShow.value = false
+}
+
+// ============================================================================
+// Relation Management
+// ============================================================================
+async function addNpcRelation(payload: { npcId: number }) {
+  if (!location.value || !payload.npcId) return
+
+  try {
+    const createdRelation = await $fetch<{ id: number }>('/api/entity-relations', {
+      method: 'POST',
+      body: {
+        fromEntityId: payload.npcId,
+        toEntityId: location.value.id,
+        relationType: 'currentlyAt',
+      },
+    })
+
+    const npc = entitiesStore.npcs?.find(n => n.id === payload.npcId)
+    if (npc) {
+      linkedNpcs.value.push({
+        id: createdRelation.id, // relation_id from API
+        entity_id: npc.id, // actual NPC entity ID
+        name: npc.name,
+        description: npc.description,
+        image_url: npc.image_url || null,
+      })
+    }
+
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to add NPC relation:', e)
+  }
+}
+
+async function removeNpcRelation(relationId: number) {
+  // The EntityNpcsTab emits the npc.id which is now the relation_id
+  if (!location.value) {
+    console.warn('[LocationEditDialog] removeNpcRelation: No location loaded')
+    return
+  }
+
+  try {
+    await $fetch(`/api/entity-relations/${relationId}`, { method: 'DELETE' })
+    linkedNpcs.value = linkedNpcs.value.filter(n => n.id !== relationId)
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to remove NPC relation:', e)
+  }
+}
+
+async function addItemRelation(payload: { itemId: number, relationType?: string }) {
+  if (!location.value || !payload.itemId) return
+
+  try {
+    await $fetch('/api/entity-relations', {
+      method: 'POST',
+      body: {
+        fromEntityId: location.value.id,
+        toEntityId: payload.itemId,
+        relationType: payload.relationType || 'contains',
+      },
+    })
+
+    await loadRelations(location.value.id)
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to add item relation:', e)
+  }
+}
+
+async function removeItemRelation(relationId: number) {
+  if (!location.value) return
+
+  try {
+    await $fetch(`/api/entity-relations/${relationId}`, { method: 'DELETE' })
+    await loadRelations(location.value.id)
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to remove item relation:', e)
+  }
+}
+
+async function addLoreRelation(loreId: number) {
+  if (!location.value || !loreId) return
+
+  try {
+    const createdRelation = await $fetch<{ id: number }>('/api/entity-relations', {
+      method: 'POST',
+      body: {
+        fromEntityId: loreId,
+        toEntityId: location.value.id,
+        relationType: 'bezieht sich auf',
+      },
+    })
+
+    const lore = entitiesStore.lore?.find(l => l.id === loreId)
+    if (lore) {
+      linkedLore.value.push({
+        id: createdRelation.id, // relation_id from API
+        entity_id: lore.id, // actual Lore entity ID
+        name: lore.name,
+        description: lore.description,
+        image_url: lore.image_url || null,
+      })
+    }
+
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to add lore relation:', e)
+  }
+}
+
+async function removeLoreRelation(relationId: number) {
+  if (!location.value) return
+
+  try {
+    await $fetch(`/api/entity-relations/${relationId}`, { method: 'DELETE' })
+    linkedLore.value = linkedLore.value.filter(l => l.id !== relationId)
+    await loadCounts(location.value.id)
+  }
+  catch (e) {
+    console.error('[LocationEditDialog] Failed to remove lore relation:', e)
+  }
+}
+</script>
+
+<style scoped>
+.create-image-picker {
+  border: 2px dashed rgba(var(--v-border-color), 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.create-image-picker:hover { border-color: rgba(var(--v-theme-primary), 0.6); }
+.create-image-preview { position: relative; border-radius: 6px; overflow: hidden; }
+.create-image-thumb { width: 100%; height: 140px; object-fit: cover; display: block; }
+.create-image-remove { position: absolute; top: 4px; right: 4px; }
+.create-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  gap: 4px;
+}
+.common-world-section-title {
+  display: flex;
+  align-items: center;
+  font-family: var(--dm-font-brand, 'Cinzel', Georgia, serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dm-accent, #c9a84c);
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+</style>

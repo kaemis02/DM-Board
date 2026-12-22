@@ -1,0 +1,28 @@
+/* Shared styles for dashboard widgets */
+
+/* Wrapped in @layer overrides so it wins over Vuetify's `vuetify` layer. */
+@layer overrides {
+  .dashboard-card {
+    background: var(--dm-bg-surface) !important;
+    border: var(--dm-border) !important;
+    border-radius: var(--dm-radius-md) !important;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+
+  .dashboard-card:hover {
+    border-color: var(--dm-accent-dim) !important;
+  }
+
+  /* Ensure card content can shrink */
+  .dashboard-card .v-card-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-info-box {
+    background: var(--dm-bg-elevated);
+  }
+}

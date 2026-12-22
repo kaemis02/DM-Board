@@ -1,0 +1,78 @@
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Node dependencies
+node_modules
+**/node_modules
+.pnpm-store
+**/.pnpm-store
+
+# Logs
+logs
+*.log
+
+# Misc
+.DS_Store
+Thumbs.db
+.fleet
+.idea
+.vscode
+.claude/
+.codex/
+
+# Local env files
+.env
+.env.*
+
+# Database files
+data/
+packages/*/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local runtime state
+appdata/
+tmp/
+
+# Uploads (data folders, not the API route)
+uploads/
+packages/*/uploads/
+!packages/*/server/api/uploads/
+
+# Build artifacts from removed packages (kept for safety)
+dist-electron/
+packages/*/dist-electron/
+squashfs-root/
+/packages/mcp/
+
+# Test coverage
+coverage/
+packages/*/coverage/
+
+# Stray dice-box assets dropped at repo root by @3d-dice/dice-box postinstall
+# (real assets live in packages/app/public/dice-box/)
+/public/
+
+# Private local files — not for the public repo
+/AGENTS.md
+CLAUDE.md
+/scripts/
+
+# Local-only notes and drafts
+/TODO.md
+/v*-discord.md
+/v*-linkedin.md
+
+# Local dev overrides (compose.yaml is the public version)
+/docker-compose.yml
+/.gitlab-ci.yml
+/.github/
+/.editorconfig
+/.nvmrc
+/.prettierignore

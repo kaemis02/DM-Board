@@ -1,0 +1,781 @@
+/* ============================================================
+   DM eBoard — Base Design System Variables
+   These are invariable across all themes. Themes override
+   only --dm-accent-* and optionally --dm-bg-* variants.
+   ============================================================ */
+
+:root {
+  /* ── Backgrounds — warm charcoal/carbon, NOT pure black or blue-navy ── */
+  --dm-bg-base: #17151A;
+  --dm-bg-surface: #211C1B;
+  --dm-bg-elevated: #28221F;
+  --dm-bg-input: #131018;
+
+  /* ── Borders — bronze/gold tinted ── */
+  --dm-border-color: rgba(198, 154, 80, 0.50);
+  --dm-border: 1px solid rgba(198, 154, 80, 0.50);
+  --dm-border-strong: 1px solid rgba(198, 154, 80, 0.78);
+
+  /* ── Text — warm cream palette ── */
+  --dm-text-primary: #E8E0CC;
+  --dm-text-secondary: rgba(232, 224, 204, 0.65);
+  --dm-text-muted: rgba(232, 224, 204, 0.35);
+  --dm-text-label: rgba(232, 224, 204, 0.70);
+
+  /* ── Border radii ── */
+  --dm-radius-sm: 6px;
+  --dm-radius-md: 10px;
+  --dm-radius-lg: 14px;
+  --dm-radius-stat: 10px;
+  --dm-radius-btn: 6px;
+
+  /* ── Default accent — aged gold ── */
+  --dm-accent: #C69A50;
+  --dm-accent-rgb: 198, 154, 80;
+  --dm-accent-dim: rgba(198, 154, 80, 0.15);
+  --dm-accent-strong: #E5B65D;
+
+  /* ── Typography ── */
+  --dm-font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --dm-font-brand: 'Cinzel', Georgia, serif;
+  --dm-font-display: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+
+  /* ── Glass morphism (overridden per theme via applyThemeCssVars) ── */
+  --dm-glass-bg: rgba(23, 20, 20, 0.86);
+  --dm-glass-border: rgba(198, 154, 80, 0.42);
+  --dm-glass-border-hover: rgba(229, 182, 93, 0.68);
+  --dm-appbar-bg: rgba(23, 21, 26, 0.98);
+  --dm-appbar-border: rgba(198, 154, 80, 0.60);
+  --dm-stats-hero-text: #F0E8D4;
+}
+
+/* ── Global base overrides ── */
+body {
+  font-family: var(--dm-font-ui);
+  background-color: var(--dm-bg-base) !important;
+  color: var(--dm-text-primary);
+}
+
+/* ── D&D Beyond style tabs (underline only, NO pill/background) ── */
+.v-tabs .v-tab {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--dm-text-secondary) !important;
+  min-width: 80px;
+}
+
+.v-tabs .v-tab--selected,
+.v-tabs .v-tab.v-tab--active {
+  color: var(--dm-accent) !important;
+}
+
+.v-tabs .v-tab--selected .v-tab__slider,
+.v-tabs .v-slider-track__fill {
+  background-color: var(--dm-accent) !important;
+  height: 2px !important;
+}
+
+/* Remove pill background from tabs */
+.v-tab .v-btn__overlay {
+  display: none;
+}
+
+/* ── Cards: glass surface with gold border and inset top highlight ── */
+.v-card {
+  background-color: var(--dm-bg-surface) !important;
+  border: var(--dm-border) !important;
+  border-radius: var(--dm-radius-md) !important;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(198, 154, 80, 0.20) !important;
+}
+
+.v-card:hover {
+  border-color: rgba(229, 182, 93, 0.68) !important;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.55),
+    0 0 12px rgba(198, 154, 80, 0.08),
+    inset 0 1px 0 rgba(229, 182, 93, 0.30) !important;
+}
+
+/* ── Entity cards (NPC, Player, Faction, Item, Lore): richer look with gradient depth ── */
+.npc-card, .player-card, .faction-card, .item-card, .lore-card {
+  background: linear-gradient(
+    160deg,
+    var(--dm-bg-elevated) 0%,
+    var(--dm-bg-surface) 60%
+  ) !important;
+  border-top: 2px solid var(--dm-accent, #C69A50) !important;
+  border-left: none !important;
+  box-shadow:
+    0 3px 14px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(198, 154, 80, 0.25) !important;
+  transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.npc-card:hover, .player-card:hover, .faction-card:hover, .item-card:hover, .lore-card:hover {
+  transform: translateY(-2px);
+  border-top-color: rgba(229, 182, 93, 0.95) !important;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(198, 154, 80, 0.12),
+    inset 0 1px 0 rgba(229, 182, 93, 0.35) !important;
+}
+
+/* ── Section label utility class ── */
+.dm-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dm-text-label);
+}
+
+/* ── Vuetify 4 grid fix: set default column gap so flex-basis calc() works ──
+   In Vuetify 4, --v-col-gap-x is only defined by .v-row--density-* classes.
+   Without it, the grid calc() fails and all columns collapse to content-width. */
+.v-row {
+  --v-col-gap-x: 24px;
+  --v-col-gap-y: 24px;
+}
+
+/* ── Chips/tags: size/shape only, preserve color variants ── */
+.v-chip {
+  font-size: 10px !important;
+  height: 20px !important;
+  border-radius: 10px !important;
+}
+
+/* ── Inputs with darker background ── */
+.v-field {
+  --v-field-background: var(--dm-bg-input) !important;
+  border-radius: var(--dm-radius-sm) !important;
+}
+
+/* ── App bar — dark carbon with decorative gold gradient bottom border ── */
+.v-app-bar {
+  background-color: var(--dm-appbar-bg) !important;
+  border-bottom: none !important;
+}
+.v-app-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(155,113,58,0.30) 5%,
+    var(--dm-appbar-border) 20%,
+    rgba(229,182,93,0.95) 50%,
+    var(--dm-appbar-border) 80%,
+    rgba(155,113,58,0.30) 95%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Stats page cards: glass-morphism (theme-adaptive) ── */
+.stats-page .v-card {
+  background: var(--dm-glass-bg) !important;
+  border: 1px solid var(--dm-glass-border) !important;
+  backdrop-filter: blur(10px) !important;
+}
+.stats-page .v-card:hover {
+  border-color: var(--dm-glass-border-hover) !important;
+}
+/* Fantasy Light: solid cream cards (no blur on cream bg) */
+.v-theme--fantasy-light .stats-page .v-card {
+  backdrop-filter: none !important;
+  background: rgba(246,249,252,0.90) !important;
+}
+
+/* ── Navigation drawer — carbon with decorative gold gradient right border ── */
+.v-navigation-drawer {
+  background-color: var(--dm-bg-base) !important;
+  border-right: none !important;
+  /* Ensure bottom items aren't hidden behind the WorkspaceBar (32px fixed bar) */
+  padding-bottom: 32px !important;
+}
+.v-navigation-drawer::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg,
+    transparent 0%,
+    rgba(155,113,58,0.30) 5%,
+    var(--dm-appbar-border) 20%,
+    rgba(229,182,93,0.85) 50%,
+    var(--dm-appbar-border) 80%,
+    rgba(155,113,58,0.30) 95%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Active nav item: accent left border ── */
+.v-list-item--active {
+  border-left: 3px solid var(--dm-accent) !important;
+  background-color: var(--dm-bg-elevated) !important;
+  color: var(--dm-accent) !important;
+}
+
+.v-list-item--active .v-list-item__content,
+.v-list-item--active .v-list-item-title {
+  color: var(--dm-accent) !important;
+}
+
+/* ── Dialog ── */
+.v-dialog .v-card,
+.v-overlay__content .v-card {
+  background-color: var(--dm-bg-surface) !important;
+  border: var(--dm-border-strong) !important;
+  border-radius: var(--dm-radius-lg) !important;
+}
+
+/* ── Tables: minimal separators ── */
+.v-table td,
+.v-table th {
+  border-bottom: 1px solid rgba(155, 113, 58, 0.12) !important;
+}
+
+.v-table tr:hover td {
+  background-color: var(--dm-bg-elevated) !important;
+}
+
+/* ── Board canvas theme background ── */
+.board-canvas {
+  background-color: var(--dm-bg-base) !important;
+}
+
+/* ── HP bar colors ── */
+.dm-hp-bar--high { background-color: #4caf50 !important; }
+.dm-hp-bar--mid  { background-color: #ff9800 !important; }
+.dm-hp-bar--low  { background-color: #f44336 !important; }
+
+/* ── Stat mini-card ── */
+.dm-stat-card {
+  min-width: 56px;
+  padding: 8px 12px;
+  background-color: var(--dm-bg-elevated);
+  border: var(--dm-border);
+  border-radius: var(--dm-radius-stat);
+  text-align: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.dm-stat-card__value {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--dm-accent-strong);
+}
+
+.dm-stat-card__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dm-text-label);
+}
+
+/* ── Sidebar board toolbar (vertical icon strip) ── */
+.dm-board-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  background-color: var(--dm-bg-surface);
+  border-right: var(--dm-border);
+}
+
+.dm-board-toolbar .v-btn {
+  color: var(--dm-text-secondary) !important;
+}
+
+.dm-board-toolbar .v-btn--active,
+.dm-board-toolbar .v-btn.active {
+  color: var(--dm-accent) !important;
+  background-color: var(--dm-accent-dim) !important;
+}
+
+/* ── Scrollbar styling ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dm-bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--dm-accent-rgb), 0.30);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--dm-accent-rgb), 0.55);
+}
+
+/* ══════════════════════════════════════════════════════════
+   FANTASY LIGHT — component overrides
+   Same minimalism as dark mode — only swap colors, no extra decorations.
+   ══════════════════════════════════════════════════════════ */
+
+/* AppBar: cool daylight neutral for the sky-citadel background */
+.v-theme--fantasy-light .v-app-bar {
+  background-color: var(--dm-appbar-bg) !important;
+}
+.v-theme--fantasy-light .v-app-bar::after {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(91,127,149,0.18) 5%,
+    var(--dm-appbar-border) 20%,
+    rgba(91,127,149,0.65) 50%,
+    var(--dm-appbar-border) 80%,
+    rgba(91,127,149,0.18) 95%,
+    transparent 100%
+  ) !important;
+}
+
+/* Sidebar: same cool daylight neutral */
+.v-theme--fantasy-light .v-navigation-drawer {
+  background-color: var(--dm-appbar-bg) !important;
+}
+.v-theme--fantasy-light .v-navigation-drawer::after {
+  background: linear-gradient(180deg,
+    transparent 0%,
+    rgba(91,127,149,0.15) 5%,
+    rgba(91,127,149,0.42) 30%,
+    rgba(91,127,149,0.55) 50%,
+    rgba(91,127,149,0.42) 70%,
+    rgba(91,127,149,0.15) 95%,
+    transparent 100%
+  ) !important;
+}
+
+/* Nav list items — flat, no background boxes */
+.v-theme--fantasy-light .v-list-item {
+  color: rgba(38,54,66,0.88) !important;
+}
+/* Sidebar nav: fully transparent (parchment drawer shows through) */
+.v-theme--fantasy-light .v-navigation-drawer .v-list,
+.v-theme--fantasy-light .v-navigation-drawer .v-list--nav,
+.v-theme--fantasy-light .v-list.v-list--nav {
+  background-color: transparent !important;
+  background: transparent !important;
+}
+/* Suppress ALL background effects on nav items — including Vuetify 4 opacity-var system */
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item:hover,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item:focus,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item:active,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item:focus-visible {
+  background-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  --v-hover-opacity: 0;
+  --v-focus-opacity: 0;
+  --v-pressed-opacity: 0;
+}
+/* Overlay and underlay: suppress completely */
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item .v-list-item__overlay,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item .v-list-item__underlay {
+  display: none !important;
+  opacity: 0 !important;
+}
+/* Global overlay suppress (outside drawer too) */
+.v-theme--fantasy-light .v-list-item__overlay {
+  display: none !important;
+}
+/* Active item: subtle blue tint */
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item--active {
+  background-color: rgba(91,127,149,0.14) !important;
+  background: rgba(91,127,149,0.14) !important;
+}
+.v-theme--fantasy-light .v-list-item--active {
+  background-color: rgba(91,127,149,0.12) !important;
+}
+.v-theme--fantasy-light .v-list-item--active .v-icon {
+  color: var(--dm-accent) !important;
+}
+/* Section labels: same gold as dark mode accent */
+.v-theme--fantasy-light .v-list-subheader {
+  color: var(--dm-accent) !important;
+  opacity: 0.85 !important;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* v-card global: cool, soft depth in light mode */
+.v-theme--fantasy-light .v-card {
+  background: rgba(246,249,252,0.90) !important;
+  box-shadow: 0 2px 8px rgba(48,76,96,0.12) !important;
+  border: 1px solid rgba(91,127,149,0.24) !important;
+  /* Remove gold inset highlight (dark mode thing) */
+}
+.v-theme--fantasy-light .v-card:hover {
+  box-shadow: 0 4px 14px rgba(48,76,96,0.18) !important;
+  border-color: rgba(91,127,149,0.42) !important;
+}
+
+/* Entity cards: cool ivory gradient, blue-grey border */
+.v-theme--fantasy-light .npc-card,
+.v-theme--fantasy-light .player-card,
+.v-theme--fantasy-light .faction-card,
+.v-theme--fantasy-light .item-card,
+.v-theme--fantasy-light .lore-card {
+  background: linear-gradient(160deg, #f8fafc 0%, #edf3f7 65%) !important;
+  border-top: 2px solid rgba(91,127,149,0.45) !important;
+  box-shadow: 0 2px 8px rgba(48,76,96,0.10) !important;
+}
+.v-theme--fantasy-light .npc-card:hover,
+.v-theme--fantasy-light .player-card:hover,
+.v-theme--fantasy-light .faction-card:hover,
+.v-theme--fantasy-light .item-card:hover,
+.v-theme--fantasy-light .lore-card:hover {
+  box-shadow: 0 5px 16px rgba(48,76,96,0.18) !important;
+  border-top-color: rgba(91,127,149,0.72) !important;
+}
+
+/* v-tabs: readable inactive text — dark enough on white/cream */
+.v-theme--fantasy-light .v-tabs .v-tab {
+  color: rgba(58,81,96,0.78) !important;
+  opacity: 1 !important;
+}
+.v-theme--fantasy-light .v-tabs .v-tab--selected,
+.v-theme--fantasy-light .v-tabs .v-tab.v-tab--active {
+  color: var(--dm-accent) !important;
+  opacity: 1 !important;
+}
+
+/* Table row hover */
+.v-theme--fantasy-light .v-table tr:hover td {
+  background-color: rgba(91,127,149,0.07) !important;
+}
+
+/* v-btn tonal */
+.v-theme--fantasy-light .v-btn--variant-tonal {
+  opacity: 1 !important;
+}
+
+/* Primary/filled/elevated buttons: dark text on golden background */
+.v-theme--fantasy-light .v-btn--variant-elevated,
+.v-theme--fantasy-light .v-btn--variant-flat {
+  color: rgba(38,54,66,0.92) !important;
+}
+
+/* v-btn text variant (Edit, Close, Cancel): readable on light bg */
+.v-theme--fantasy-light .v-btn--variant-text {
+  color: rgba(38,54,66,0.80) !important;
+  opacity: 1 !important;
+}
+.v-theme--fantasy-light .v-btn--variant-text:hover {
+  color: rgba(38,54,66,0.92) !important;
+}
+
+/* Button and empty-state normalization for Fantasy Light. Vuetify applies
+   variant/elevation surfaces independently, so keep every control on the
+   same cool daylight palette. */
+.v-theme--fantasy-light .v-btn {
+  color: rgba(38,54,66,0.88);
+  box-shadow: none;
+}
+.v-theme--fantasy-light .v-btn--variant-flat,
+.v-theme--fantasy-light .v-btn--variant-elevated {
+  background-color: rgb(var(--v-theme-primary)) !important;
+  color: rgb(var(--v-theme-on-primary)) !important;
+  box-shadow: 0 2px 8px rgba(48,76,96,0.18) !important;
+}
+.v-theme--fantasy-light .v-btn--variant-tonal {
+  background-color: rgba(var(--v-theme-primary),0.14) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn--variant-outlined {
+  background: transparent !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  border-color: rgba(var(--v-theme-primary),0.52) !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn--variant-text,
+.v-theme--fantasy-light .v-btn--variant-plain,
+.v-theme--fantasy-light .v-btn--icon {
+  background: transparent !important;
+  color: rgba(38,54,66,0.82) !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn--variant-text .v-btn__overlay,
+.v-theme--fantasy-light .v-btn--variant-plain .v-btn__overlay,
+.v-theme--fantasy-light .v-btn--icon .v-btn__overlay {
+  opacity: 0 !important;
+}
+.v-theme--fantasy-light .v-btn:hover,
+.v-theme--fantasy-light .v-btn:focus-visible {
+  box-shadow: 0 3px 10px rgba(48,76,96,0.16);
+}
+.v-theme--fantasy-light .v-btn--variant-text:hover,
+.v-theme--fantasy-light .v-btn--variant-plain:hover,
+.v-theme--fantasy-light .v-btn--icon:hover {
+  background: rgba(91,127,149,0.10) !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn:disabled,
+.v-theme--fantasy-light .v-btn--disabled {
+  opacity: 0.48 !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-empty-state .v-avatar,
+.v-theme--fantasy-light .v-empty-state .v-empty-state__media,
+.v-theme--fantasy-light .v-empty-state .v-empty-state__icon {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.v-theme--fantasy-light .v-empty-state .v-icon {
+  color: var(--dm-accent) !important;
+  background: transparent !important;
+}
+
+/* Vuetify icon reset for Fantasy Light: icons must not render as white
+   square tiles inside headers, fields, buttons or empty states. */
+.v-theme--fantasy-light .v-icon,
+.v-theme--fantasy-light .v-icon::before,
+.v-theme--fantasy-light .v-icon::after {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.v-theme--fantasy-light .v-btn:disabled,
+.v-theme--fantasy-light .v-btn--disabled {
+  background: rgba(var(--v-theme-primary),0.10) !important;
+  color: rgba(38,54,66,0.46) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+/* Dialog/overlay cards: cool ivory surface */
+.v-theme--fantasy-light .v-dialog .v-card,
+.v-theme--fantasy-light .v-overlay__content .v-card {
+  background-color: rgba(246,249,252,0.98) !important;
+  box-shadow: 0 12px 36px rgba(48,76,96,0.20) !important;
+}
+
+/* Dialog title text: blue charcoal */
+.v-theme--fantasy-light .v-card-title,
+.v-theme--fantasy-light .v-card-subtitle {
+  color: rgba(38,54,66,0.94) !important;
+}
+.v-theme--fantasy-light .v-card-text {
+  color: rgba(38,54,66,0.88) !important;
+}
+
+/* Page titles h1/h2/h3: blue charcoal */
+.v-theme--fantasy-light h1,
+.v-theme--fantasy-light h2,
+.v-theme--fantasy-light h3 {
+  color: rgba(38,54,66,0.94) !important;
+}
+
+/* Page subtitle / description text */
+.v-theme--fantasy-light .v-col p,
+.v-theme--fantasy-light .page-subtitle,
+.v-theme--fantasy-light .text-medium-emphasis {
+  color: rgba(58,81,96,0.78) !important;
+}
+
+/* Input / search field: visible border on cream bg */
+.v-theme--fantasy-light .v-field {
+  --v-field-border-opacity: 0.6;
+}
+.v-theme--fantasy-light .v-field:not(.v-field--focused) .v-field__outline {
+  opacity: 0.6 !important;
+}
+
+/* Sidebar icons: slate contrast on daylight surface */
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item .v-icon {
+  color: rgba(58,81,96,0.90) !important;
+}
+
+/* Sidebar: suppress ALL background effects — both background-color and Vuetify 4 opacity vars */
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item__prepend {
+  background-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item__prepend::before,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item__prepend::after,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item__prepend > .v-icon,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item__prepend > .v-avatar {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item--nav {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item--nav.v-list-item--active,
+.v-theme--fantasy-light .v-navigation-drawer .v-list-item--nav.dashboard-nav-active {
+  background: rgba(91,127,149,0.12) !important;
+}
+
+/* Entity avatars: cool blue tint (shown when no image) */
+.v-theme--fantasy-light .v-avatar {
+  background-color: rgba(91,127,149,0.12) !important;
+}
+.v-theme--fantasy-light .v-avatar .v-icon {
+  color: rgba(70,101,121,0.72) !important;
+}
+
+/* Board canvas viewport: use cream background in light mode */
+.v-theme--fantasy-light .board-viewport {
+  background-color: var(--dm-bg-base) !important;
+}
+
+/* v-chip text: readable */
+.v-theme--fantasy-light .v-chip {
+  color: rgba(38,54,66,0.88) !important;
+}
+
+/* v-label (form labels): dark */
+.v-theme--fantasy-light .v-label {
+  color: rgba(58,81,96,0.80) !important;
+  opacity: 1 !important;
+}
+
+/* v-divider: visible blue-grey */
+.v-theme--fantasy-light .v-divider {
+  border-color: rgba(91,127,149,0.25) !important;
+}
+
+/* v-list (menus, dropdowns): cool surface, dark text */
+.v-theme--fantasy-light .v-list {
+  background-color: #f6f9fc !important;
+  color: rgba(38,54,66,0.92) !important;
+}
+.v-theme--fantasy-light .v-list-item-title {
+  color: rgba(38,54,66,0.92) !important;
+}
+.v-theme--fantasy-light .v-list-item-subtitle {
+  color: rgba(58,81,96,0.74) !important;
+}
+
+/* v-select / v-autocomplete menus */
+.v-theme--fantasy-light .v-menu .v-list,
+.v-theme--fantasy-light .v-select__content .v-list {
+  background-color: #f6f9fc !important;
+}
+
+/* Table text */
+.v-theme--fantasy-light .v-table {
+  color: rgba(38,54,66,0.92) !important;
+}
+.v-theme--fantasy-light .v-table th {
+  color: rgba(58,81,96,0.80) !important;
+}
+.v-theme--fantasy-light .v-table td {
+  color: rgba(38,54,66,0.88) !important;
+}
+
+/* Internal floating windows: cool shadow, blue-grey border */
+.v-theme--fantasy-light .internal-window {
+  box-shadow: 0 8px 32px rgba(48,76,96,0.20), 0 2px 8px rgba(48,76,96,0.10) !important;
+  border: 1px solid rgba(91,127,149,0.30) !important;
+}
+.v-theme--fantasy-light .internal-window__bar {
+  border-bottom: 1px solid rgba(91,127,149,0.22) !important;
+}
+
+/* General text visibility: ensure all app text is dark in light mode */
+.v-theme--fantasy-light {
+  color: rgba(38,54,66,0.92);
+}
+.v-theme--fantasy-light .text-secondary,
+.v-theme--fantasy-light .text-medium-emphasis {
+  color: rgba(58,81,96,0.74) !important;
+}
+.v-theme--fantasy-light .text-disabled {
+  color: rgba(58,81,96,0.46) !important;
+}
+
+
+/* Fantasy Light minimal surfaces and control icons */
+/* Match the dark theme's restrained surfaces: borders provide structure,
+   while fields/cards stay flat and do not create stacked white rectangles. */
+.v-theme--fantasy-light .v-card,
+.v-theme--fantasy-light .v-card:hover,
+.v-theme--fantasy-light .v-empty-state,
+.v-theme--fantasy-light .v-dialog .v-card,
+.v-theme--fantasy-light .v-overlay__content .v-card {
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-empty-state {
+  background: transparent !important;
+  border: 0 !important;
+}
+.v-theme--fantasy-light .v-field,
+.v-theme--fantasy-light .v-input__control,
+.v-theme--fantasy-light .v-input__details {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-field__overlay,
+.v-theme--fantasy-light .v-field__underlay {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+.v-theme--fantasy-light .v-field--variant-outlined {
+  --v-field-border-opacity: 0.62 !important;
+}
+.v-theme--fantasy-light .v-field--variant-outlined .v-field__outline {
+  opacity: 1 !important;
+}
+/* Keep icons in buttons visible, including prepend-icon="mdi-plus". */
+.v-theme--fantasy-light .v-btn__prepend,
+.v-theme--fantasy-light .v-btn__append,
+.v-theme--fantasy-light .v-btn__prepend .v-icon,
+.v-theme--fantasy-light .v-btn__append .v-icon,
+.v-theme--fantasy-light .v-btn__content > .v-icon {
+  color: currentColor !important;
+  opacity: 1 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn--variant-flat .v-btn__prepend .v-icon,
+.v-theme--fantasy-light .v-btn--variant-elevated .v-btn__prepend .v-icon {
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+/* Minimal primary controls: readable fill, no raised halo. */
+.v-theme--fantasy-light .v-btn--variant-flat,
+.v-theme--fantasy-light .v-btn--variant-elevated {
+  box-shadow: none !important;
+}
+.v-theme--fantasy-light .v-btn--variant-flat:hover,
+.v-theme--fantasy-light .v-btn--variant-elevated:hover {
+  box-shadow: 0 0 0 1px rgba(91,127,149,0.38) !important;
+}
+/* Keep entity cards flat as well; hover uses only a quiet border cue. */
+.v-theme--fantasy-light .npc-card,
+.v-theme--fantasy-light .player-card,
+.v-theme--fantasy-light .faction-card,
+.v-theme--fantasy-light .item-card,
+.v-theme--fantasy-light .lore-card,
+.v-theme--fantasy-light .npc-card:hover,
+.v-theme--fantasy-light .player-card:hover,
+.v-theme--fantasy-light .faction-card:hover,
+.v-theme--fantasy-light .item-card:hover,
+.v-theme--fantasy-light .lore-card:hover {
+  box-shadow: none !important;
+}

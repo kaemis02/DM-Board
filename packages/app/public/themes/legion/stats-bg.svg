@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Deep void background -->
+    <radialGradient id="void" cx="50%" cy="60%" r="70%">
+      <stop offset="0%" stop-color="#081a0c"/>
+      <stop offset="60%" stop-color="#040d06"/>
+      <stop offset="100%" stop-color="#020804"/>
+    </radialGradient>
+    <!-- Fel core glow -->
+    <radialGradient id="felCore" cx="50%" cy="55%" r="45%">
+      <stop offset="0%" stop-color="#39c46b" stop-opacity="0.35"/>
+      <stop offset="40%" stop-color="#1a7a3c" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0a2010" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Upper vortex glow -->
+    <radialGradient id="vortex" cx="50%" cy="20%" r="40%">
+      <stop offset="0%" stop-color="#6eff9e" stop-opacity="0.20"/>
+      <stop offset="50%" stop-color="#39c46b" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#020804" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Green fire glow filter -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <!-- Soft flame blur -->
+    <filter id="flameBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <!-- Rune glow filter -->
+    <filter id="runeGlow">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+    <!-- Crack glow -->
+    <filter id="crackGlow">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Base: deep void -->
+  <rect width="800" height="600" fill="url(#void)"/>
+
+  <!-- Atmospheric fel core glow -->
+  <ellipse cx="400" cy="330" rx="380" ry="260" fill="url(#felCore)"/>
+  <!-- Vortex / upper energy convergence -->
+  <ellipse cx="400" cy="120" rx="280" ry="160" fill="url(#vortex)"/>
+
+  <!-- Ground cracks glowing green -->
+  <g filter="url(#crackGlow)" opacity="0.65">
+    <line x1="400" y1="600" x2="310" y2="430" stroke="#39c46b" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="310" y1="430" x2="260" y2="380" stroke="#39c46b" stroke-width="1.8"/>
+    <line x1="310" y1="430" x2="230" y2="460" stroke="#2aad58" stroke-width="1.2"/>
+    <line x1="400" y1="600" x2="490" y2="440" stroke="#39c46b" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="490" y1="440" x2="560" y2="390" stroke="#2aad58" stroke-width="1.6"/>
+    <line x1="490" y1="440" x2="530" y2="490" stroke="#1d8542" stroke-width="1.0"/>
+    <line x1="400" y1="600" x2="400" y2="480" stroke="#4cd67a" stroke-width="2.0"/>
+    <line x1="400" y1="480" x2="350" y2="420" stroke="#2aad58" stroke-width="1.4"/>
+    <line x1="400" y1="480" x2="450" y2="430" stroke="#2aad58" stroke-width="1.4"/>
+    <!-- Smaller cracks -->
+    <line x1="150" y1="600" x2="210" y2="510" stroke="#1a7a3c" stroke-width="1.0" opacity="0.7"/>
+    <line x1="650" y1="600" x2="600" y2="520" stroke="#1a7a3c" stroke-width="1.0" opacity="0.7"/>
+  </g>
+
+  <!-- Fel flames — large background flames (blurred) -->
+  <g filter="url(#flameBlur)" opacity="0.45">
+    <ellipse cx="400" cy="420" rx="60" ry="90" fill="#39c46b"/>
+    <ellipse cx="300" cy="460" rx="35" ry="55" fill="#2aad58"/>
+    <ellipse cx="500" cy="455" rx="30" ry="50" fill="#2aad58"/>
+    <ellipse cx="180" cy="520" rx="22" ry="38" fill="#1d8542"/>
+    <ellipse cx="620" cy="510" rx="22" ry="38" fill="#1d8542"/>
+  </g>
+
+  <!-- Fel flames — crisp front flames -->
+  <g filter="url(#glow)" opacity="0.75">
+    <!-- Central main flame -->
+    <path d="M390,540 C388,490 370,470 385,430 C390,415 410,415 415,430 C430,470 412,490 410,540 Z"
+          fill="#4cd67a" opacity="0.9"/>
+    <path d="M395,530 C393,490 378,475 390,445 C395,435 405,435 410,445 C422,475 407,490 405,530 Z"
+          fill="#6eff9e" opacity="0.7"/>
+    <!-- Left cluster -->
+    <path d="M270,560 C268,528 254,515 263,490 C266,482 278,482 281,490 C290,515 276,528 274,560 Z"
+          fill="#39c46b" opacity="0.8"/>
+    <path d="M274,555 C272,528 262,517 268,497 C271,490 279,490 282,497 C288,517 278,528 276,555 Z"
+          fill="#5de88a" opacity="0.65"/>
+    <!-- Right cluster -->
+    <path d="M520,555 C518,523 504,510 513,485 C516,477 528,477 531,485 C540,510 526,523 524,555 Z"
+          fill="#39c46b" opacity="0.8"/>
+    <path d="M524,550 C522,523 512,512 518,492 C521,485 529,485 532,492 C538,512 528,523 526,550 Z"
+          fill="#5de88a" opacity="0.65"/>
+    <!-- Far left small flame -->
+    <path d="M140,580 C139,562 132,555 136,542 C138,537 144,537 146,542 C150,555 143,562 142,580 Z"
+          fill="#2aad58" opacity="0.6"/>
+    <!-- Far right small flame -->
+    <path d="M658,575 C657,557 650,550 654,537 C656,532 662,532 664,537 C668,550 661,557 660,575 Z"
+          fill="#2aad58" opacity="0.6"/>
+  </g>
+
+  <!-- Floating rune symbols -->
+  <g filter="url(#runeGlow)" opacity="0.50" fill="none" stroke="#6eff9e" stroke-width="1.2">
+    <!-- Rune 1 — upper left -->
+    <g transform="translate(130, 150) rotate(-12)">
+      <polygon points="0,-18 15,10 -15,10" stroke-width="1.0" opacity="0.8"/>
+      <line x1="0" y1="-18" x2="0" y2="-28" stroke-width="0.8"/>
+      <line x1="-15" y1="10" x2="-22" y2="16" stroke-width="0.8"/>
+      <line x1="15" y1="10" x2="22" y2="16" stroke-width="0.8"/>
+    </g>
+    <!-- Rune 2 — upper right -->
+    <g transform="translate(660, 170) rotate(8)">
+      <circle cx="0" cy="0" r="14" stroke-width="0.9" opacity="0.7"/>
+      <line x1="0" y1="-14" x2="0" y2="14" stroke-width="0.8"/>
+      <line x1="-14" y1="0" x2="14" y2="0" stroke-width="0.8"/>
+      <line x1="-10" y1="-10" x2="10" y2="10" stroke-width="0.6"/>
+      <line x1="10" y1="-10" x2="-10" y2="10" stroke-width="0.6"/>
+    </g>
+    <!-- Rune 3 — mid left -->
+    <g transform="translate(80, 320) rotate(-5)">
+      <rect x="-10" y="-10" width="20" height="20" stroke-width="0.9" opacity="0.65"/>
+      <rect x="-6" y="-6" width="12" height="12" stroke-width="0.6"/>
+      <line x1="-10" y1="-10" x2="10" y2="10" stroke-width="0.5"/>
+    </g>
+    <!-- Rune 4 — mid right -->
+    <g transform="translate(715, 300) rotate(10)">
+      <line x1="-12" y1="0" x2="12" y2="0" stroke-width="1.0" opacity="0.75"/>
+      <line x1="0" y1="-14" x2="0" y2="14" stroke-width="1.0"/>
+      <line x1="-8" y1="-10" x2="8" y2="10" stroke-width="0.7"/>
+      <line x1="8" y1="-10" x2="-8" y2="10" stroke-width="0.7"/>
+      <circle cx="0" cy="0" r="16" stroke-width="0.6" opacity="0.5"/>
+    </g>
+    <!-- Rune 5 — top center -->
+    <g transform="translate(400, 70) rotate(0)">
+      <polygon points="0,-20 23,10 -23,10" stroke-width="1.1" opacity="0.55"/>
+      <polygon points="0,20 23,-10 -23,-10" stroke-width="0.8" opacity="0.40"/>
+    </g>
+  </g>
+
+  <!-- Energy particles — floating ember dots -->
+  <g opacity="0.60">
+    <circle cx="380" cy="390" r="2.5" fill="#6eff9e" opacity="0.9"/>
+    <circle cx="420" cy="370" r="1.8" fill="#4cd67a" opacity="0.8"/>
+    <circle cx="360" cy="350" r="1.5" fill="#6eff9e" opacity="0.7"/>
+    <circle cx="440" cy="400" r="2.0" fill="#39c46b" opacity="0.75"/>
+    <circle cx="310" cy="410" r="1.4" fill="#5de88a" opacity="0.65"/>
+    <circle cx="490" cy="395" r="1.4" fill="#5de88a" opacity="0.65"/>
+    <circle cx="250" cy="440" r="1.2" fill="#39c46b" opacity="0.5"/>
+    <circle cx="550" cy="430" r="1.2" fill="#39c46b" opacity="0.5"/>
+    <circle cx="400" cy="300" r="1.0" fill="#6eff9e" opacity="0.4"/>
+    <circle cx="370" cy="260" r="0.8" fill="#4cd67a" opacity="0.35"/>
+    <circle cx="430" cy="280" r="0.8" fill="#4cd67a" opacity="0.35"/>
+    <!-- Upper particles near vortex -->
+    <circle cx="390" cy="130" r="1.5" fill="#6eff9e" opacity="0.45"/>
+    <circle cx="410" cy="100" r="1.2" fill="#39c46b" opacity="0.38"/>
+    <circle cx="360" cy="115" r="1.0" fill="#4cd67a" opacity="0.32"/>
+    <circle cx="440" cy="145" r="1.0" fill="#4cd67a" opacity="0.32"/>
+  </g>
+
+  <!-- Fel vortex / eye of the nether at top -->
+  <g filter="url(#glow)" opacity="0.55">
+    <circle cx="400" cy="90" r="35" fill="none" stroke="#39c46b" stroke-width="1.5"/>
+    <circle cx="400" cy="90" r="22" fill="none" stroke="#6eff9e" stroke-width="0.8" opacity="0.6"/>
+    <circle cx="400" cy="90" r="10" fill="#122416" stroke="#6eff9e" stroke-width="1.0"/>
+    <circle cx="400" cy="90" r="4" fill="#6eff9e" opacity="0.85"/>
+    <!-- Spiral arms -->
+    <path d="M400,55 C415,60 430,80 420,90" fill="none" stroke="#39c46b" stroke-width="1.0" opacity="0.7"/>
+    <path d="M400,125 C385,120 370,100 380,90" fill="none" stroke="#39c46b" stroke-width="1.0" opacity="0.7"/>
+    <path d="M365,90 C370,75 390,60 400,65" fill="none" stroke="#2aad58" stroke-width="0.8" opacity="0.55"/>
+    <path d="M435,90 C430,105 410,120 400,115" fill="none" stroke="#2aad58" stroke-width="0.8" opacity="0.55"/>
+  </g>
+
+  <!-- Scanline texture overlay for depth -->
+  <rect width="800" height="600" fill="url(#void)" opacity="0.08"/>
+</svg>

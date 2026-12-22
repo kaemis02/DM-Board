@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Viewer · Dungeon Master eBoard</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <header><strong>Viewer</strong><span id="status" role="status"></span><div class="spacer"></div><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoom">100%</span><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit board</button></header>
+  <main id="viewport" tabindex="0"><div id="plane"></div><div id="safe" role="status">Waiting for the GM…</div></main>
+  <div id="dice-overlay" hidden aria-live="polite">
+    <div id="dice-notation"></div>
+    <div id="dice-result"></div>
+    <div id="dice-breakdown"></div>
+  </div>
+</body>
+</html>
